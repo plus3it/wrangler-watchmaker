@@ -53,7 +53,7 @@ jobs:
         uses: unfor19/install-aws-cli-action@f5b46b7f32cf5e7ebd652656c5036bf83dd1e60c
 
       - name: Configure aws credentials
-        uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
           role-to-assume: "${{ github.event_name != 'pull_request' && secrets.AWS_ROLE_ARN || vars.AWS_ROLE_ARN }}"
           aws-region: "${{ env.AWS_DEFAULT_REGION }}"
@@ -86,7 +86,7 @@ jobs:
     needs:
       - deploy
     if: github.event_name != 'release' && github.event_name != 'pull_request'
-    uses: plus3it/actions-workflows/.github/workflows/release.yml@a6e41877e630b2e3f15b265c2567cfb1076b1346
+    uses: plus3it/actions-workflows/.github/workflows/release.yml@8843b0ea620fa522f6accfdf37bb9dc488a77ed5
     secrets:
       release-token: "${{ secrets.GH_RELEASES_TOKEN }}"
     with:
