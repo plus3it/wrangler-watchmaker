@@ -7,8 +7,9 @@ other content needed for `watchmaker`, when using its default/public
 configuration. All resources in the pipelines are defined in terraform
 configurations and managed using terragrunt.
 
-The `dev` pipeline is currently executed manually, and the `release` pipeline
-executes automatically whenever the project version is bumped.
+The `dev` pipeline executes automatically on every push to `master` and on
+manual `workflow_dispatch` runs, and the `release` pipeline executes
+automatically whenever the project version is bumped.
 
 This project uses `terragrunt` to manage the backend for terraform state,
 and to reduce boilerplate code duplication in terraform root modules.
@@ -88,7 +89,7 @@ contents.
 #### Updating the dev file repo
 
 To modify the file repo, update the `uri_map` in the
-[dev files-repo configuration](dev/files-repo/wrangler.auto.tfvars). The left
+[dev files-repo configuration](dev/files-repo/terraform.tfvars). The left
 side of the map (the key) represents the URI that will be retrieved. The right
 side of the map (the value) is the path in the S3 Bucket where the file will be
 stored.
@@ -96,7 +97,7 @@ stored.
 #### Updating the dev salt repo
 
 To modify the salt versions, update `salt_version` and/or `extra_salt_versions`
-in the [dev salt-repo module](dev/salt-repo/wrangler.auto.tfvars).
+in the [dev salt-repo module](dev/salt-repo/terraform.tfvars).
 `salt_version` specifies the version of salt that will be used in the yum repo
 definition file hosted at an "unversioned" URI. `extra_salt_versions` is a list
 of additional salt versions to retrieve. These versions will get yum repo
@@ -124,8 +125,16 @@ git pull upstream master
 export WRANGLER_BUCKET=<wrangler-state-bucket>
 export WRANGLER_DDB_TABLE=<wrangler-state-ddb>
 export AWS_DEFAULT_REGION=<region>
-make deploy/dev TF_VAR_bucket_name=<dev-bucket> TF_VAR_s3_objects_map='{}'
+export WRANGLER_DISTRIBUTION=<cloudfront-distribution-id>
+export TF_VAR_bucket_name=<dev-bucket>
+export TF_VAR_repo_endpoint=<dev-repo-endpoint>
+make deploy/dev
 ```
+
+The `deploy/dev` target requires the environment variables `TF_VAR_bucket_name`,
+`TF_VAR_repo_endpoint`, `AWS_DEFAULT_REGION`, `WRANGLER_BUCKET`,
+`WRANGLER_DDB_TABLE`, and `WRANGLER_DISTRIBUTION`, and the programs `pipenv`,
+`rclone`, `terraform`, and `terragrunt`.
 
 ## Release pipeline
 
@@ -165,7 +174,7 @@ bucket.
 
 To update the `release` salt version, update `salt_version` and/or
 `extra_salt_versions` in the
-[release salt-yum-defs configuration](release/salt-yum-defs/wrangler.auto.tfvars).
+[release salt-yum-defs configuration](release/salt-yum-defs/terraform.tfvars).
 
 Some care should be taken when deciding to modify `salt_version` in the
 `release` pipeline... `watchmaker` configs may be using the resulting
